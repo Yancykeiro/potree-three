@@ -125,6 +125,8 @@ function decodePointAttribute(attribute: IPointAttribute, ctx: Ctx): DecodedAttr
       return decodeNormalOct16(attribute, ctx);
     case PointAttributeName.NORMAL:
       return decodeNormal(attribute, ctx);
+    case PointAttributeName.SCALAR_C2M_SIGNED_DISTANCES:
+      return decodeScalarC2MSignedDistances(attribute, ctx);
     default:
       return undefined;
   }
@@ -285,6 +287,17 @@ function decodeNormal(attribute: IPointAttribute, ctx: Ctx): DecodedAttribute {
     normals[3 * j + 0] = x;
     normals[3 * j + 1] = y;
     normals[3 * j + 2] = z;
+  }
+
+  return { buffer, attribute };
+}
+
+function decodeScalarC2MSignedDistances(attribute: IPointAttribute, ctx: Ctx): DecodedAttribute {
+  const buffer = new ArrayBuffer(ctx.numPoints * 4);
+  const distances = new Float32Array(buffer);
+
+  for (let i = 0; i < ctx.numPoints; i++) {
+    distances[i] = ctx.data.getFloat32(ctx.currentOffset + i * ctx.pointAttributes.byteSize);
   }
 
   return { buffer, attribute };

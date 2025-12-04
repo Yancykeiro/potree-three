@@ -176,6 +176,7 @@ export class BinaryLoader {
     buffers: { [name: string]: { buffer: ArrayBuffer } },
   ): void {
     Object.keys(buffers).forEach((property) => {
+      console.log('[BinaryLoader] Adding buffer attribute:', property, buffers);
       const buffer = buffers[property].buffer;
 
       if (this.isAttribute(property, PointAttributeName.POSITION_CARTESIAN)) {
@@ -192,6 +193,10 @@ export class BinaryLoader {
         geometry.setAttribute('normal', new BufferAttribute(new Float32Array(buffer), 3));
       } else if (this.isAttribute(property, PointAttributeName.NORMAL)) {
         geometry.setAttribute('normal', new BufferAttribute(new Float32Array(buffer), 3));
+      } else if (this.isAttribute(property, PointAttributeName.SCALAR_C2M_SIGNED_DISTANCES)) {
+        const distanceAttr = new BufferAttribute(new Float32Array(buffer), 1);
+        geometry.setAttribute('SCALAR_C2M_SIGNED_DISTANCES', distanceAttr);
+
       }
     });
   }

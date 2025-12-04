@@ -76,6 +76,11 @@ export const POINT_ATTRIBUTES: { [key: string]: PointAttribute } = {
   ),
   NORMAL_OCT16: new PointAttribute('NORMAL_OCT16', PointAttributeTypes.DATA_TYPE_UINT8, 2),
   NORMAL: new PointAttribute('NORMAL', PointAttributeTypes.DATA_TYPE_FLOAT, 3),
+  SCALAR_C2M_SIGNED_DISTANCES: new PointAttribute(
+    'SCALAR_C2M_SIGNED_DISTANCES',
+    PointAttributeTypes.DATA_TYPE_FLOAT,
+    1,
+  ),
   RETURN_NUMBER: new PointAttribute('RETURN_NUMBER', PointAttributeTypes.DATA_TYPE_UINT8, 1),
   NUMBER_OF_RETURNS: new PointAttribute(
     'NUMBER_OF_RETURNS',
@@ -86,6 +91,7 @@ export const POINT_ATTRIBUTES: { [key: string]: PointAttribute } = {
   INDICES: new PointAttribute('INDICES', PointAttributeTypes.DATA_TYPE_UINT32, 1),
   SPACING: new PointAttribute('SPACING', PointAttributeTypes.DATA_TYPE_FLOAT, 1),
   GPS_TIME: new PointAttribute('GPS_TIME', PointAttributeTypes.DATA_TYPE_DOUBLE, 1),
+
 };
 
 type PAVectorType = {
@@ -108,6 +114,7 @@ export class PointAttributes {
         this.attributes.push(pointAttribute);
         this.byteSize += pointAttribute.byteSize;
         this.size++;
+        console.log(`Added point attribute: ${pointAttribute.name}`);
       }
     }
   }

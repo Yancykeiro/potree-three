@@ -333,12 +333,16 @@ export class OctreeLoader implements LoadingContext {
   }
 
   static parseAttributes(jsonAttributes: Attribute[]) {
+    console.log('[OctreeLoader] Parsing attributes from metadata:', jsonAttributes);
+
     const attributes = new PointAttributes();
 
     const replacements: { [key: string]: string } = { rgb: 'rgba' };
 
     for (const jsonAttribute of jsonAttributes) {
       const { name, numElements, min, max, bufferView } = jsonAttribute;
+
+      console.log('[OctreeLoader] Processing attribute:', name, 'type:', jsonAttribute.type, 'numElements:', numElements);
 
       const type = typenameTypeattributeMap[jsonAttribute.type];
 
@@ -382,6 +386,8 @@ export class OctreeLoader implements LoadingContext {
         attributes.addVector(vector);
       }
     }
+
+    console.log('[OctreeLoader] Final attributes:', attributes.attributes.map(a => a.name));
 
     return attributes;
   }

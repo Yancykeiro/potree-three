@@ -14,6 +14,7 @@ export enum PointAttributeName {
   NORMAL_SPHEREMAPPED = 8,
   NORMAL_OCT16 = 9,
   NORMAL = 10,
+  SCALAR_C2M_SIGNED_DISTANCES = 11, // float distance;
 }
 
 export interface PointAttributeType {
@@ -66,12 +67,15 @@ const RGBA_PACKED = makePointAttribute(
   4,
 );
 
+const RGBA = RGBA_PACKED;
+
 export const POINT_ATTRIBUTES = {
   POSITION_CARTESIAN: makePointAttribute(
     PointAttributeName.POSITION_CARTESIAN,
     POINT_ATTRIBUTE_TYPES.DATA_TYPE_FLOAT,
     3,
   ),
+  RGBA,
   RGBA_PACKED,
   COLOR_PACKED: RGBA_PACKED,
   RGB_PACKED: makePointAttribute(
@@ -110,6 +114,11 @@ export const POINT_ATTRIBUTES = {
     2,
   ),
   NORMAL: makePointAttribute(PointAttributeName.NORMAL, POINT_ATTRIBUTE_TYPES.DATA_TYPE_FLOAT, 3),
+  SCALAR_C2M_SIGNED_DISTANCES: makePointAttribute(
+    PointAttributeName.SCALAR_C2M_SIGNED_DISTANCES,
+    POINT_ATTRIBUTE_TYPES.DATA_TYPE_FLOAT,
+    1,
+  ),
 };
 
 export type PointAttributeStringName = keyof typeof POINT_ATTRIBUTES;

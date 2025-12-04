@@ -99,6 +99,7 @@ export class Decoder implements GeometryDecoder {
 
     for (const property in buffers) {
       const buffer = buffers[property].buffer;
+      console.log('[Decoder] Adding buffer attribute:', property);
 
       if (property === 'position') {
         geometry.setAttribute('position', new BufferAttribute(new Float32Array(buffer), 3));
@@ -110,6 +111,28 @@ export class Decoder implements GeometryDecoder {
         const bufferAttribute = new BufferAttribute(new Uint8Array(buffer), 4);
         bufferAttribute.normalized = true;
         geometry.setAttribute('indices', bufferAttribute);
+      } else if (property === 'SCALAR_C2M_SIGNED_DISTANCES') {
+        const distanceAttr = new BufferAttribute(new Float32Array(buffer), 1);
+        geometry.setAttribute('SCALAR_C2M_SIGNED_DISTANCES', distanceAttr);
+
+        // 详细检查接收到的数据
+        const arr = distanceAttr.array;
+        const sampleSize = Math.min(10, arr.length);
+        const samples = [];
+        for (let i = 0; i < sampleSize; i++) {
+          samples.push({ index: i, value: arr[i] });
+        }
+
+        console.log('[Decoder] Added SCALAR_C2M_SIGNED_DISTANCES to geometry:', {
+          count: distanceAttr.count,
+          itemSize: distanceAttr.itemSize,
+          bufferByteLength: buffer.byteLength,
+          arrayLength: arr.length,
+          samples: samples,
+          min: Math.min(...Array.from(arr)),
+          max: Math.max(...Array.from(arr)),
+          nonZeroCount: Array.from(arr).filter(v => v !== 0).length,
+        });
       } else {
         const bufferAttribute: BufferAttribute & {
           potree?: object;
@@ -126,6 +149,8 @@ export class Decoder implements GeometryDecoder {
         geometry.setAttribute(property, bufferAttribute);
       }
     }
+
+    console.log('[Decoder] Geometry attributes:', Object.keys(geometry.attributes));
 
     return { data, buffer, geometry };
   }

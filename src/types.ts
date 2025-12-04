@@ -78,6 +78,7 @@ export interface PickPoint {
   position?: Vector3;
   normal?: Vector3;
   pointCloud?: PointCloudOctree;
+  distance?: number; // SCALAR_C2M_SIGNED_DISTANCES attribute
   [property: string]: any;
 }
 

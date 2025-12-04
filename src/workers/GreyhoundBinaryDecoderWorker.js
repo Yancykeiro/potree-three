@@ -165,6 +165,16 @@ onmessage = function (event) {
       }
 
       attributeBuffers[pointAttribute.name] = { buffer: buff, attribute: pointAttribute };
+    } else if (pointAttribute.name === Potree.PointAttribute.SCALAR_C2M_SIGNED_DISTANCES.name) {
+      let buff = new ArrayBuffer(numPoints * 4);
+      let distances = new Float32Array(buff);
+
+      for (let j = 0; j < numPoints; j++) {
+        let distance = cv.getFloat(inOffset + j * pointAttributes.byteSize);
+        distances[j] = distance;
+      }
+
+      attributeBuffers[pointAttribute.name] = { buffer: buff, attribute: pointAttribute };
     }
 
     inOffset += pointAttribute.byteSize;
