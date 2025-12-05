@@ -355,22 +355,6 @@ export class PointCloudOctreePicker {
 
     const attributes: BufferAttribute[] = (points.geometry as any).attributes;
 
-    // Debug: log all available attributes
-    console.log('[Picker] Available attributes:', Object.keys(attributes));
-    console.log('[Picker] Full geometry:', points.geometry);
-
-    // Check if SCALAR_C2M_SIGNED_DISTANCES exists
-    if ((attributes as any)['SCALAR_C2M_SIGNED_DISTANCES']) {
-      const distAttr = (attributes as any)['SCALAR_C2M_SIGNED_DISTANCES'];
-      console.log('[Picker] SCALAR_C2M_SIGNED_DISTANCES attribute found:', {
-        count: distAttr.count,
-        itemSize: distAttr.itemSize,
-        array: distAttr.array,
-        valueAtIndex: distAttr.array[hit.pIndex],
-      });
-    } else {
-      console.log('[Picker] SCALAR_C2M_SIGNED_DISTANCES attribute NOT found');
-    }
 
     for (const property in attributes) {
       if (!attributes.hasOwnProperty(property)) {
@@ -387,20 +371,7 @@ export class PointCloudOctreePicker {
       } else if (property === 'SCALAR_C2M_SIGNED_DISTANCES') {
         // Handle SCALAR_C2M_SIGNED_DISTANCES attribute
         const distanceValue = values.array[hit.pIndex];
-        console.log('[Picker] Found SCALAR_C2M_SIGNED_DISTANCES:', {
-          pIndex: hit.pIndex,
-          value: distanceValue,
-          arrayLength: values.array.length,
-          itemSize: values.itemSize,
-          // 显示周围几个点的值
-          nearby: [
-            { idx: Math.max(0, hit.pIndex - 2), val: values.array[Math.max(0, hit.pIndex - 2)] },
-            { idx: Math.max(0, hit.pIndex - 1), val: values.array[Math.max(0, hit.pIndex - 1)] },
-            { idx: hit.pIndex, val: distanceValue },
-            { idx: Math.min(values.array.length - 1, hit.pIndex + 1), val: values.array[Math.min(values.array.length - 1, hit.pIndex + 1)] },
-            { idx: Math.min(values.array.length - 1, hit.pIndex + 2), val: values.array[Math.min(values.array.length - 1, hit.pIndex + 2)] },
-          ],
-        });
+
         point.distance = distanceValue;
       } else if (property === 'indices') {
         // TODO

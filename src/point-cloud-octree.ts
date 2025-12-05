@@ -159,7 +159,7 @@ export class PointCloudOctree extends PointCloudTree {
     return node;
   }
 
-  updateSplats(camera: Camera, size: Vector2, callback = () => {}) {
+  updateSplats(camera: Camera, size: Vector2, callback = () => { }) {
     let mesh = this.children[0] as Mesh;
     if (!mesh) return;
 
@@ -296,5 +296,140 @@ export class PointCloudOctree extends PointCloudTree {
 
   get maxAmountOfSplatsToRender() {
     return this.maxAmountOfSplats;
+  }
+
+  /**
+   * 统计位于 distanceMin 和 distanceMax 之间的点的数量和比例
+   * @returns 包含统计信息的对象
+   */
+  getDistanceStatistics(): {
+    totalPoints: number;
+    pointsInRange: number;
+    pointsBelowMin: number;
+    pointsAboveMax: number;
+    percentageInRange: number;
+    percentageBelowMin: number;
+    percentageAboveMax: number;
+  } {
+    let totalPoints = 0;
+    let pointsInRange = 0;
+    let pointsBelowMin = 0;
+    let pointsAboveMax = 0;
+
+    const distanceMin = this.material.distanceMin;
+    const distanceMax = this.material.distanceMax;
+
+
+
+    // 遍历所有可见节点
+    for (const node of this.visibleNodes) {
+      const geometry = node.sceneNode?.geometry;
+      if (!geometry) {
+
+        continue;
+      }
+
+      const distanceAttr = geometry.getAttribute('SCALAR_C2M_SIGNED_DISTANCES');
+      if (!distanceAttr) {
+
+        continue;
+      }
+
+      const count = distanceAttr.count;
+      const array = distanceAttr.array as Float32Array;
+
+
+      totalPoints += count;
+
+      for (let i = 0; i < count; i++) {
+        const distance = array[i];
+
+        if (distance < distanceMin) {
+          pointsBelowMin++;
+        } else if (distance > distanceMax) {
+          pointsAboveMax++;
+        } else {
+          pointsInRange++;
+        }
+      }
+    }
+
+    return {
+      totalPoints,
+      pointsInRange,
+      pointsBelowMin,
+      pointsAboveMax,
+      percentageInRange: totalPoints > 0 ? (pointsInRange / totalPoints) * 100 : 0,
+      percentageBelowMin: totalPoints > 0 ? (pointsBelowMin / totalPoints) * 100 : 0,
+      percentageAboveMax: totalPoints > 0 ? (pointsAboveMax / totalPoints) * 100 : 0,
+    };
+  }
+
+  /**
+   * 获取距离值的统计信息（最小值、最大值、平均值等）
+   * @returns 包含距离值统计信息的对象
+   */
+  getDistanceValueStatistics(): {
+    min: number;
+    max: number;
+    mean: number;
+    median: number;
+    totalPoints: number;
+  } | null {
+    let allDistances: number[] = [];
+
+    console.log('[getDistanceValueStatistics] 开始收集距离值');
+    console.log('[getDistanceValueStatistics] 可见节点数:', this.visibleNodes.length);
+
+    // 收集所有可见点的距离值
+    for (const node of this.visibleNodes) {
+      const geometry = node.sceneNode?.geometry;
+      if (!geometry) {
+        console.log('[getDistanceValueStatistics] 节点没有 geometry:', node.name);
+        continue;
+      }
+
+      const distanceAttr = geometry.getAttribute('SCALAR_C2M_SIGNED_DISTANCES');
+      if (!distanceAttr) {
+        console.log('[getDistanceValueStatistics] 节点', node.name, '没有距离属性');
+        continue;
+      }
+
+      const array = distanceAttr.array as Float32Array;
+      console.log('[getDistanceValueStatistics] 节点:', node.name, '添加', array.length, '个点');
+      allDistances.push(...Array.from(array));
+    }
+
+    console.log('[getDistanceValueStatistics] 总共收集了', allDistances.length, '个距离值');
+
+    if (allDistances.length === 0) {
+      console.log('[getDistanceValueStatistics] 没有距离数据，返回 null');
+      return null;
+    }
+
+    // 计算统计信息
+    const min = Math.min(...allDistances);
+    const max = Math.max(...allDistances);
+    const sum = allDistances.reduce((a, b) => a + b, 0);
+    const mean = sum / allDistances.length;
+
+    // 计算中位数
+    allDistances.sort((a, b) => a - b);
+    const median =
+      allDistances.length % 2 === 0
+        ? (allDistances[allDistances.length / 2 - 1] + allDistances[allDistances.length / 2]) / 2
+        : allDistances[Math.floor(allDistances.length / 2)];
+
+    const result = {
+      min,
+      max,
+      mean,
+      median,
+      totalPoints: allDistances.length,
+    };
+
+    console.log('[getDistanceValueStatistics] 统计结果:', result);
+
+    return result;
   }
 }

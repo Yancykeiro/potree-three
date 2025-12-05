@@ -19,6 +19,10 @@ in float pointSourceID;
 in vec4 indices;
 in vec2 uv;
 
+#ifdef color_type_distance
+	in float SCALAR_C2M_SIGNED_DISTANCES;
+#endif
+
 uniform mat4 modelMatrix;
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
@@ -66,6 +70,11 @@ uniform float wElevation;
 uniform float wClassification;
 uniform float wReturnNumber;
 uniform float wSourceID;
+
+#ifdef color_type_distance
+	uniform float distanceMin;
+	uniform float distanceMax;
+#endif
 
 uniform bool renderDepth;
 
@@ -568,6 +577,43 @@ void main() {
 		vColor = (modelMatrix * vec4(normal, 0.0)).xyz;
 	#elif defined color_type_phong
 		vColor = color;
+	#elif defined color_type_distance
+		// Distance gradient: blue -> cyan -> green -> yellow -> orange -> red
+		float dist = SCALAR_C2M_SIGNED_DISTANCES;
+		float t = clamp((dist - distanceMin) / (distanceMax - distanceMin), 0.0, 1.0);
+		
+		// Create smooth color gradient through spectrum
+		// t = 0.0 -> blue (0,0,1)
+		// t = 0.2 -> cyan (0,1,1)
+		// t = 0.4 -> green (0,1,0)
+		// t = 0.6 -> yellow (1,1,0)
+		// t = 0.8 -> orange (1,0.5,0)
+		// t = 1.0 -> red (1,0,0)
+		
+		vec3 distanceColor;
+		if (t < 0.2) {
+			// Blue to Cyan
+			float localT = t / 0.2;
+			distanceColor = mix(vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 1.0), localT);
+		} else if (t < 0.4) {
+			// Cyan to Green
+			float localT = (t - 0.2) / 0.2;
+			distanceColor = mix(vec3(0.0, 1.0, 1.0), vec3(0.0, 1.0, 0.0), localT);
+		} else if (t < 0.6) {
+			// Green to Yellow
+			float localT = (t - 0.4) / 0.2;
+			distanceColor = mix(vec3(0.0, 1.0, 0.0), vec3(1.0, 1.0, 0.0), localT);
+		} else if (t < 0.8) {
+			// Yellow to Orange
+			float localT = (t - 0.6) / 0.2;
+			distanceColor = mix(vec3(1.0, 1.0, 0.0), vec3(1.0, 0.5, 0.0), localT);
+		} else {
+			// Orange to Red
+			float localT = (t - 0.8) / 0.2;
+			distanceColor = mix(vec3(1.0, 0.5, 0.0), vec3(1.0, 0.0, 0.0), localT);
+		}
+		
+		vColor = distanceColor;
 	#elif defined color_type_composite
 		vColor = getCompositeColor();
 	#endif

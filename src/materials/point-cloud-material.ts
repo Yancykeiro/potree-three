@@ -115,6 +115,8 @@ export interface IPointCloudMaterialUniforms {
   stripeDivisorY: IUniform<number>;
   pointCloudMixingMode: IUniform<number>;
   renderDepth: IUniform<boolean>;
+  distanceMin: IUniform<number>;
+  distanceMax: IUniform<number>;
 }
 
 const TREE_TYPE_DEFS = {
@@ -154,6 +156,7 @@ const COLOR_DEFS = {
   [PointColorType.NORMAL]: 'color_type_normal',
   [PointColorType.PHONG]: 'color_type_phong',
   [PointColorType.RGB_HEIGHT]: 'color_type_rgb_height',
+  [PointColorType.DISTANCE]: 'color_type_distance',
   [PointColorType.COMPOSITE]: 'color_type_composite',
 };
 
@@ -252,6 +255,8 @@ export class PointCloudMaterial extends RawShaderMaterial {
     stripeDivisorY: makeUniform('f', 2),
     pointCloudMixAngle: makeUniform('f', 31),
     renderDepth: makeUniform('bool', false),
+    distanceMin: makeUniform('f', 0.0),
+    distanceMax: makeUniform('f', 1.0),
   };
 
   @uniform('bbSize') bbSize!: [number, number, number];
@@ -300,6 +305,8 @@ export class PointCloudMaterial extends RawShaderMaterial {
   @uniform('stripeDivisorY') stripeDivisorY!: number;
   @uniform('pointCloudMixAngle') pointCloudMixAngle!: number;
   @uniform('renderDepth') renderDepth!: boolean;
+  @uniform('distanceMin') distanceMin!: number;
+  @uniform('distanceMax') distanceMax!: number;
 
   @requiresShaderUpdate() useClipBox: boolean = false;
   @requiresShaderUpdate() weighted: boolean = false;

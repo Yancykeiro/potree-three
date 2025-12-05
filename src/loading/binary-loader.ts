@@ -176,7 +176,6 @@ export class BinaryLoader {
     buffers: { [name: string]: { buffer: ArrayBuffer } },
   ): void {
     Object.keys(buffers).forEach((property) => {
-      console.log('[BinaryLoader] Adding buffer attribute:', property, buffers);
       const buffer = buffers[property].buffer;
 
       if (this.isAttribute(property, PointAttributeName.POSITION_CARTESIAN)) {
